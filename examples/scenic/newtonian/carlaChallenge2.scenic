@@ -5,7 +5,7 @@ ego-vehicle must react, performing an emergency brake or an avoidance maneuver.
 """
 param map = localPath('../../../tests/scenic/Town01.xodr')
 param carla_map = 'Town01'
-model scenic.simulators.newtonian.driving_model
+model scenic.simulators.carla.model
 
 #CONSTANTS
 EGO_SPEED = 10

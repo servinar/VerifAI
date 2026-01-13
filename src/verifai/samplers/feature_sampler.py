@@ -20,6 +20,7 @@ from verifai.samplers.eg_sampler import EpsilonGreedySampler
 from verifai.samplers.bayesian_optimization import BayesOptSampler
 from verifai.samplers.simulated_annealing import SimulatedAnnealingSampler
 from verifai.samplers.grid_sampler import GridSampler
+from verifai.samplers.neat_sampler import NEATSampler
 
 ### Samplers defined over FeatureSpaces
 
@@ -149,6 +150,24 @@ class FeatureSampler:
                 makeRandomSampler)
         return LateFeatureSampler(space, RandomSampler, makeDomainSampler)
 
+    @staticmethod
+    def neatSamplerFor(space, neat_params=None):
+        """Creates a NEAT (NeuroEvolution of Augmenting Topologies) sampler.
+
+        Uses random sampling for lengths of feature lists and any
+        Domains that are not continuous and standardizable.
+        """
+        if neat_params is None:
+            neat_params = default_sampler_params('neat')
+        def makeDomainSampler(domain):
+            return SplitSampler.fromPredicate(
+                domain,
+                lambda d: d.standardizedDimension > 0,
+                lambda domain: NEATSampler(domain=domain,
+                                          neat_params=neat_params),
+                makeRandomSampler)
+        return LateFeatureSampler(space, RandomSampler, makeDomainSampler)
+
     def getSample(self):
         """Generate a sample, along with any sampler-specific info.
 
@@ -264,4 +283,14 @@ def default_sampler_params(sampler_type):
         return DotMap(alpha=0.9, thres=0.0, cont=cont, disc=disc)
     elif sampler_type == 'bo':
         return DotMap(init_num=5)
+    elif sampler_type == 'neat':
+        return DotMap(
+            population_size=50,
+            num_generations=100,
+            mutation_rate=0.2,
+            crossover_rate=0.7,
+            elite_size=5,
+            species_threshold=3.0,
+            mutation_power=0.1
+        )
     return DotMap()

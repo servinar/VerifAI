@@ -10,3 +10,4 @@ from .simulated_annealing import SimulatedAnnealingSampler
 from .scenic_sampler import ScenicSampler
 from .grid_sampler import GridSampler
 from .dist_BO import DistBayesOptSampler
+from .neat_sampler import NEATSampler
